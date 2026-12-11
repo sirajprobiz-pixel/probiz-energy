@@ -1,9 +1,10 @@
-import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Zap, Fuel, Snowflake, Droplets, Flame, Map } from "lucide-react";
 import { AnimatedText } from "./AnimatedText";
-import dashboardImg from "@/assets/hero-dashboard.png";
+import dashboardImg from "@/assets/probizenergyhero-1200.webp";
+import dashboardSmall from "@/assets/probizenergyhero-640.webp";
+import dashboardLarge from "@/assets/probizenergyhero-2000.webp";
 import brandLogo from "@/assets/logo.png";
 
 const UTILITIES = [
@@ -15,31 +16,20 @@ const UTILITIES = [
 ];
 
 export const Hero = () => {
-  const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-
-  const yBg = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -250]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.5], [1, 0.0]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -100]);
-  const yDash = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -200]);
-  const scaleDash = useTransform(scrollYProgress, [0, 1], [1, reduce ? 1 : 1.05]);
 
   return (
-    <section ref={ref} className="relative min-h-screen overflow-visible pt-36 pb-32">
-      {/* Light-green glass blobs */}
-      <motion.div style={{ y: yBg }} className="pointer-events-none absolute inset-0 will-change-transform flex justify-center">
-        <div className="absolute -top-32 left-1/4 h-[500px] w-[500px] rounded-full bg-[hsl(135_60%_75%/0.35)] blur-3xl backdrop-blur-0xl" />
-        <div className="absolute top-20 right-1/4 h-[600px] w-[600px] rounded-full bg-[hsl(140_55%_78%/0.3)] blur-3xl backdrop-blur-0xl" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-[450px] rounded-full bg-[hsl(125_50%_72%/0.25)] blur-3xl backdrop-blur-1xl" />
-      </motion.div>
+    <section className="relative min-h-screen overflow-visible pt-36 pb-32">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_25%,hsl(var(--primary)/0.12),transparent_65%)]"
+      />
       <div className="absolute inset-0 bg-grid opacity-60" />
 
       <div className="container relative z-10 flex flex-col items-center">
         {/* TOP — copy */}
         <motion.div
-          style={{ opacity: copyOpacity, y: copyY }}
-          className="flex flex-col items-center text-center max-w-5xl mx-auto will-change-transform"
+          className="flex flex-col items-center text-center max-w-5xl mx-auto"
         >
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -131,57 +121,49 @@ export const Hero = () => {
           </motion.div>
         </motion.div>
 
-        {/* BOTTOM — dashboard screenshot (larger & centered) */}
+        {/* A single transform/opacity reveal keeps scrolling on the compositor. */}
         <motion.div
-          style={{ y: yDash, scale: scaleDash }}
-          initial={{ opacity: 0, y: 100 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative mt-20 w-full max-w-[1200px] will-change-transform origin-top z-20"
+          initial={reduce ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-16 w-full max-w-[1200px] z-20 sm:mt-20"
         >
-          <div className="absolute -inset-6 sm:-inset-10 rounded-[3rem] bg-brand-1/25 blur-3xl opacity-80" />
-          <div className="relative overflow-hidden rounded-2xl sm:rounded-[2rem] glass-strong p-2 sm:p-3 md:p-4 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]">
+          <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-white p-1.5 shadow-[0_20px_50px_-25px_hsl(var(--primary)/0.25)] sm:rounded-[2rem] sm:p-3">
             <img
               src={dashboardImg}
-              alt="Probiz Energy consumption dashboard"
-              width={1920}
-              height={1440}
+              srcSet={`${dashboardSmall} 640w, ${dashboardImg} 1200w, ${dashboardLarge} 2000w`}
+              alt="Probiz Energy connects building utilities, smart meters and IoT gateways to one cloud platform"
+              width={3151}
+              height={1783}
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              sizes="100vw"
-              className="block h-auto w-full rounded-xl sm:rounded-2xl object-cover"
+              sizes="(min-width: 1280px) 1200px, 100vw"
+              className="block h-auto w-full rounded-xl sm:rounded-[1.4rem]"
             />
           </div>
 
-          {/* Floating glass HUD cards */}
-          <motion.div
-            animate={{ y: [0, -15, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -left-4 sm:-left-8 top-[15%] hidden md:block"
-          >
-            <div className="rounded-2xl glass p-4 sm:p-5 shadow-xl backdrop-blur-xl">
-              <div className="text-black sm:text-xs text-black-foreground uppercase tracking-widest font-semibold mb-1">Live Consumption</div>
-              <div className="font-display text-2xl sm:text-3xl font-bold text-black">847 kWh</div>
-              <div className="mt-2 text-[10px] sm:text-xs font-medium text-black bg-green-1/10 rounded-full px-2 py-1 inline-flex items-center gap-1">
+          {/* Static cards avoid continuously repainting filters over the image. */}
+          <div className="absolute -left-4 sm:-left-8 top-[15%] hidden md:block">
+            <div className="rounded-2xl border border-border bg-card p-4 shadow-lg sm:p-5">
+              <div className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-1">Live Consumption</div>
+              <div className="font-display text-2xl sm:text-3xl font-bold text-foreground">847 kWh</div>
+              <div className="mt-2 text-[10px] sm:text-xs font-medium text-primary bg-green-1/10 rounded-full px-2 py-1 inline-flex items-center gap-1">
                 ↓ 18% this week
               </div>
             </div>
-          </motion.div>
-          
-          <motion.div
-            animate={{ y: [0, 15, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute -right-4 sm:-right-10 bottom-[20%] hidden md:block"
-          >
-            <div className="rounded-2xl glass p-4 sm:p-5 shadow-xl backdrop-blur-xl text-right">
+          </div>
+
+          <div className="absolute -right-4 sm:-right-10 bottom-[20%] hidden md:block">
+            <div className="rounded-2xl border border-border bg-card p-4 shadow-lg sm:p-5 text-right">
               <div className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-1">Tenants Billed</div>
               <div className="font-display text-2xl sm:text-3xl font-bold text-blue-1">2,341</div>
               <div className="mt-2 text-[10px] sm:text-xs font-medium text-blue-1 bg-blue-1/10 rounded-full px-2 py-1 inline-flex items-center gap-1">
                 100% automated
               </div>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       </div>
     </section>
