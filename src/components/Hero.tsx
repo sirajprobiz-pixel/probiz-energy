@@ -1,4 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { PerspectiveStage } from "@/components/ui/animated-3d-perspective-hero-with-floating-glass-layers";
 import { Link } from "react-router-dom";
 import { Zap, Fuel, Snowflake, Droplets, Flame, Map } from "lucide-react";
 import { AnimatedText } from "./AnimatedText";
@@ -16,8 +17,6 @@ const UTILITIES = [
 ];
 
 export const Hero = () => {
-  const reduce = useReducedMotion();
-
   return (
     <section className="relative min-h-screen overflow-visible pt-36 pb-32">
       <div
@@ -121,15 +120,9 @@ export const Hero = () => {
           </motion.div>
         </motion.div>
 
-        {/* A single transform/opacity reveal keeps scrolling on the compositor. */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative mt-16 w-full max-w-[1200px] z-20 sm:mt-20"
-        >
-          <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-white p-1.5 shadow-[0_20px_50px_-25px_hsl(var(--primary)/0.25)] sm:rounded-[2rem] sm:p-3">
+        <PerspectiveStage
+          className="mt-16 max-w-[1200px] z-20 sm:mt-20 sm:mb-8"
+          mainStageContent={
             <img
               src={dashboardImg}
               srcSet={`${dashboardSmall} 640w, ${dashboardImg} 1200w, ${dashboardLarge} 2000w`}
@@ -142,29 +135,22 @@ export const Hero = () => {
               sizes="(min-width: 1280px) 1200px, 100vw"
               className="block h-auto w-full rounded-xl sm:rounded-[1.4rem]"
             />
-          </div>
-
-          {/* Static cards avoid continuously repainting filters over the image. */}
-          <div className="absolute -left-4 sm:-left-8 top-[15%] hidden md:block">
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-lg sm:p-5">
-              <div className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-1">Live Consumption</div>
-              <div className="font-display text-2xl sm:text-3xl font-bold text-foreground">847 kWh</div>
-              <div className="mt-2 text-[10px] sm:text-xs font-medium text-primary bg-green-1/10 rounded-full px-2 py-1 inline-flex items-center gap-1">
-                ↓ 18% this week
-              </div>
+          }
+          leftFloatingWidget={
+            <div className="rounded-2xl border border-primary/20 bg-card/95 p-5 shadow-xl">
+              <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Live Consumption</div>
+              <div className="font-display text-3xl font-bold text-foreground">847 kWh</div>
+              <div className="mt-2 inline-flex rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">↓ 18% this week</div>
             </div>
-          </div>
-
-          <div className="absolute -right-4 sm:-right-10 bottom-[20%] hidden md:block">
-            <div className="rounded-2xl border border-border bg-card p-4 shadow-lg sm:p-5 text-right">
-              <div className="text-[10px] sm:text-xs text-muted-foreground uppercase tracking-widest font-semibold mb-1">Tenants Billed</div>
-              <div className="font-display text-2xl sm:text-3xl font-bold text-blue-1">2,341</div>
-              <div className="mt-2 text-[10px] sm:text-xs font-medium text-blue-1 bg-blue-1/10 rounded-full px-2 py-1 inline-flex items-center gap-1">
-                100% automated
-              </div>
+          }
+          rightFloatingWidget={
+            <div className="rounded-2xl border border-primary/20 bg-card/95 p-5 shadow-xl">
+              <div className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Tenants Billed</div>
+              <div className="font-display text-3xl font-bold text-primary">2,341</div>
+              <div className="mt-2 inline-flex rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">100% automated</div>
             </div>
-          </div>
-        </motion.div>
+          }
+        />
       </div>
     </section>
   );
